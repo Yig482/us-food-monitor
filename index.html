@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>US Food Monitor</title>
+  <meta name="description" content="Live benchmark of ten US packaged-food companies, computed straight from SEC EDGAR filings: growth, margins, cash conversion, leverage and returns." />
+  <meta property="og:title" content="US Packaged Food Monitor" />
+  <meta property="og:description" content="Ten US food majors, benchmarked live from their SEC filings." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23191c22'/%3E%3Crect x='6' y='18' width='4' height='8' rx='1.5' fill='%23777'/%3E%3Crect x='12' y='12' width='4' height='14' rx='1.5' fill='%23777'/%3E%3Crect x='18' y='8' width='4' height='18' rx='1.5' fill='%23257de0'/%3E%3Crect x='24' y='14' width='4' height='12' rx='1.5' fill='%23777'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="back" href="https://ritic-portfolio.vercel.app/">← Portfolio</a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Sector monitor · US packaged food · Trailing twelve months</p>
+      <h1>Ten US food majors, benchmarked live from their SEC filings</h1>
+      <p class="lede">Every number on this page is computed in real time from the companies' own 10-K and 10-Q filings on
+        SEC EDGAR. When a company reports, the dashboard updates itself.</p>
+      <div class="status" id="status" role="status">
+        <span class="pulse" aria-hidden="true"></span><span id="statusText">Loading filings from SEC EDGAR…</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="tiles-h">
+      <h2 id="tiles-h" class="sr-only">Sector summary</h2>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="rank-h">
+      <div class="section-head row">
+        <div>
+          <h2 id="rank-h">Who leads the sector?</h2>
+          <p class="muted" id="rankDesc"></p>
+        </div>
+        <label class="focus-select">Highlight
+          <select id="focusSelect" aria-label="Highlight a company"></select>
+        </label>
+      </div>
+      <div class="pills" id="rankPills" role="tablist" aria-label="Metric"></div>
+      <div class="chart-box" id="rankBox"><canvas id="rankChart" role="img" aria-label="Ranking of companies by the selected metric"></canvas></div>
+      <p class="note" id="rankNote"></p>
+    </section>
+
+    <div class="two-col">
+      <section class="panel" aria-labelledby="scatter-h">
+        <h2 id="scatter-h">Growth vs profitability</h2>
+        <p class="muted">Revenue growth (TTM, year on year) against EBITDA margin. Dashed lines are sector medians.</p>
+        <div class="chart-box square"><canvas id="scatterChart" role="img" aria-label="Scatter of revenue growth against EBITDA margin"></canvas></div>
+      </section>
+      <section class="panel" aria-labelledby="feed-h">
+        <h2 id="feed-h">Latest filings</h2>
+        <p class="muted">The most recent 10-K or 10-Q behind each company's numbers.</p>
+        <ol class="feed" id="feed"></ol>
+      </section>
+    </div>
+
+    <section class="panel focus-panel" aria-labelledby="focus-h" id="focusPanel">
+      <div class="section-head row">
+        <div>
+          <p class="eyebrow small" id="focusTicker"></p>
+          <h2 id="focus-h">Company deep-dive</h2>
+          <p class="muted" id="focusMeta"></p>
+        </div>
+        <a class="btn" id="focusFiling" target="_blank" rel="noopener">Open latest filing ↗</a>
+      </div>
+      <div class="kpis" id="focusKpis"></div>
+      <div class="two-col inner">
+        <div>
+          <p class="chart-title">Quarterly revenue, $bn</p>
+          <div class="chart-box"><canvas id="qRevChart" role="img" aria-label="Quarterly revenue"></canvas></div>
+        </div>
+        <div>
+          <p class="chart-title">Quarterly margins</p>
+          <div class="legend" id="qLegend"></div>
+          <div class="chart-box"><canvas id="qMarginChart" role="img" aria-label="Quarterly gross and operating margin"></canvas></div>
+        </div>
+      </div>
+      <p class="chart-title">Last five fiscal years</p>
+      <div class="table-wrap" id="annualTable"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="table-h">
+      <div class="section-head">
+        <h2 id="table-h">Full comparison</h2>
+        <p class="muted">Trailing twelve months to each company's latest quarter. Click a column to sort, a row to highlight.</p>
+      </div>
+      <div class="table-wrap" id="compTable"></div>
+    </section>
+
+    <section class="method" aria-labelledby="method-h">
+      <div class="method-grid">
+        <div>
+          <h2 id="method-h">How it works</h2>
+          <ul class="caveats">
+            <li><b>Source.</b> SEC EDGAR XBRL company facts (data.sec.gov), the structured data inside every 10-K and 10-Q.
+              A server function pulls all ten companies, caches the result for six hours, and refreshes in the background.</li>
+            <li><b>Comparable periods.</b> Fiscal years end in different months (General Mills in May, Campbell's in August,
+              McCormick in November…), so every ratio uses the trailing twelve months to each company's latest quarter:
+              last fiscal year + year-to-date − prior year-to-date.</li>
+            <li><b>EBITDA</b> = operating income + depreciation &amp; amortisation + goodwill and intangible impairments.
+              Writedowns are added back so a one-off charge does not distort margins or leverage. Other one-offs
+              (restructuring, gains or losses on business sales) stay in, so treat General Mills and Kraft Heinz with care.</li>
+            <li><b>Net debt</b> = long-term debt (incl. current portion) + short-term borrowings − cash. Leases are excluded where
+              the filing separates them. <b>Cash conversion cycle</b> uses period-end balances against TTM revenue and cost of sales.</li>
+            <li><b>No share prices.</b> Free price feeds don't licence public display, so valuation multiples are left out on purpose.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Companies</h2>
+          <ul class="sources" id="companyLinks"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Data: U.S. Securities and Exchange Commission, EDGAR. Not investment advice.</span>
+    <a href="https://ritic-portfolio.vercel.app/">Back to portfolio →</a>
+  </footer>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

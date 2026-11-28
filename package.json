@@ -1,0 +1,10 @@
+{
+  "name": "us-food-monitor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "snapshot": "node scripts/snapshot.js",
+    "dev": "node scripts/dev.js"
+  },
+  "engines": { "node": ">=22" }
+}
